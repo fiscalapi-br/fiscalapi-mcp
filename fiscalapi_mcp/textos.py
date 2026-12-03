@@ -113,7 +113,8 @@ COBERTURA = {
             "e motivo, abertura, matriz ou filial, CNAE principal e secundários, natureza jurídica, "
             "capital social, endereço, telefones, e-mail, quadro societário, opção pelo Simples Nacional "
             "e pelo MEI (da base mensal da Receita Federal) e regime tributário (Simples, MEI, Lucro "
-            "Presumido, Lucro Real; o Lucro vem da última declaração anual da empresa). Com ao_vivo=true, consulta a Receita Federal "
+            "Presumido, Lucro Real; o Lucro vem da última declaração anual da empresa). Com ao_vivo=true, "
+            "consulta a Receita Federal "
             "na hora; nesse modo Simples e MEI voltam vazios."
         ),
     },
