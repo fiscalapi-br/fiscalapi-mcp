@@ -364,8 +364,8 @@ async def consultar_ie_todos_estados(
     title="Consultar CNPJ",
     description=(
         "Consulta o cadastro público de um CNPJ na Receita Federal: razão social, situação cadastral, abertura, "
-        "CNAE, endereço, telefones, e-mail, quadro societário e opção pelo Simples e pelo MEI (base mensal da "
-        "Receita Federal). Com ao_vivo=true consulta a Receita Federal na hora (mais lento; Simples e MEI "
+        "CNAE, endereço, telefones, e-mail, quadro societário, opção pelo Simples e pelo MEI (base mensal da "
+        "Receita Federal) e regime tributário (Simples, MEI, Lucro Presumido, Lucro Real). Com ao_vivo=true consulta a Receita Federal na hora (mais lento; Simples e MEI "
         "voltam vazios). " + textos.CUSTO_CNPJ
     ),
 )
