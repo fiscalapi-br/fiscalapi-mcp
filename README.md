@@ -2,7 +2,7 @@
 
 Servidor MCP para consultar inscrição estadual (SINTEGRA) nos 27 estados, CNPJ na Receita Federal e certidões (CND estadual, CND Federal, CNDT, CRF/FGTS) dentro do Claude, do Cursor e do VS Code. No ChatGPT, o conector valida inscrição estadual e mostra a cobertura por estado. É o servidor [MCP](https://modelcontextprotocol.io) oficial da [FiscalAPI](https://fiscalapi.com.br).
 
-Também consulta Simples Nacional e NFS-e pela chave, baixa o XML de NF-e só com a chave de acesso, sem certificado e coloca chaves de NF-e no Monitor de NF-e, usando a sua conta da FiscalAPI.
+Também consulta Simples Nacional e NFS-e pela chave, baixa o XML de NF-e só com a chave de acesso, sem certificado, e coloca chaves de NF-e no Monitor de NF-e, usando a sua conta da FiscalAPI.
 
 **Endereço:** `https://mcp.fiscalapi.com.br/mcp` (Streamable HTTP). No registro oficial de servidores MCP: `io.github.fiscalapi-br/fiscalapi-mcp`.
 
