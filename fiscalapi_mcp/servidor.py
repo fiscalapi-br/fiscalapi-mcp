@@ -85,7 +85,7 @@ UF = Literal[
 
 INSTRUCOES = (
     "Servidor MCP da FiscalAPI: Inscrição Estadual (27 UFs), CNPJ, Simples Nacional, NFS-e, CND estadual, CNDT, "
-    "CND Federal, CRF/FGTS e XML de NF-e sem certificado (cópia para leitura, sem a assinatura digital). "
+    "CND Federal, CRF/FGTS e XML de NF-e sem certificado (só a chave; mesmos dados da nota autorizada). "
     "validar_inscricao_estadual e cobertura não precisam de chave nem cobram. As demais usam a chave da "
     "FiscalAPI do usuário (header X-API-Key ou Authorization: Bearer) e as de consulta cobram do saldo dele: "
     "antes de chamá-las, diga ao usuário o custo que está na descrição da ferramenta e só passe "
@@ -98,7 +98,7 @@ INSTRUCOES = (
 mcp = MCPServer(
     "fiscalapi",
     title="FiscalAPI",
-    description="Inscrição Estadual, CNPJ, certidões e cópia para leitura do XML de NF-e, pela API da FiscalAPI.",
+    description="Inscrição Estadual, CNPJ, certidões e XML de NF-e pela chave, pela API da FiscalAPI.",
     instructions=INSTRUCOES,
     website_url="https://fiscalapi.com.br",
     version=__version__,
@@ -477,12 +477,13 @@ async def consultar_crf_fgts(
 
 
 @mcp.tool(
-    title="Baixar XML de NF-e sem certificado (cópia para leitura)",
+    title="Baixar XML de NF-e sem certificado",
     description=(
-        "Devolve uma cópia para leitura do XML de UMA NF-e (modelo 55) a partir da chave de acesso de 44 "
-        "posições, sem certificado digital. A cópia vem sem a assinatura digital (assinado=false, "
-        "tipo_xml=leitura): traz os dados da nota, mas não serve para validar schema nem assinatura. Status "
-        "por chave: ok (com o XML), nao_encontrado ou erro. " + textos.CUSTO_NFE_SEM_CERT
+        "Devolve o XML de UMA NF-e (modelo 55) a partir da chave de acesso de 44 posições, sem certificado "
+        "digital. Traz os mesmos dados da nota autorizada (chave, protocolo, emitente, itens e valores). "
+        "assinado=false (tipo_xml=leitura): não serve para validar a assinatura; para isso, use a consulta "
+        "com certificado, no painel ou na API REST. Status por chave: ok (com o XML), nao_encontrado ou "
+        "erro. " + textos.CUSTO_NFE_SEM_CERT
     ),
 )
 async def baixar_xml_nfe_sem_certificado(

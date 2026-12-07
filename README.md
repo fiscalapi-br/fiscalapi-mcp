@@ -2,7 +2,7 @@
 
 Servidor MCP para consultar inscrição estadual (SINTEGRA) nos 27 estados, CNPJ na Receita Federal e certidões (CND estadual, CND Federal, CNDT, CRF/FGTS) dentro do Claude, do Cursor e do VS Code. No ChatGPT, o conector valida inscrição estadual e mostra a cobertura por estado. É o servidor [MCP](https://modelcontextprotocol.io) oficial da [FiscalAPI](https://fiscalapi.com.br).
 
-Também consulta Simples Nacional e NFS-e pela chave, baixa uma cópia para leitura do XML de NF-e pela chave de acesso (sem a assinatura digital) e coloca chaves de NF-e no Monitor de NF-e, usando a sua conta da FiscalAPI.
+Também consulta Simples Nacional e NFS-e pela chave, baixa o XML de NF-e só com a chave de acesso, sem certificado e coloca chaves de NF-e no Monitor de NF-e, usando a sua conta da FiscalAPI.
 
 **Endereço:** `https://mcp.fiscalapi.com.br/mcp` (Streamable HTTP). No registro oficial de servidores MCP: `io.github.fiscalapi-br/fiscalapi-mcp`.
 
@@ -88,7 +88,7 @@ O saldo da conta é em créditos (1 crédito = R$ 1), e cada consulta desconta o
 | `consultar_cndt` | Certidão Negativa de Débitos Trabalhistas. | 1 consulta |
 | `consultar_cnd_federal` | Certidão de tributos federais e Dívida Ativa da União (CPF exige `data_nascimento`). | 1 consulta |
 | `consultar_crf_fgts` | Certificado de Regularidade do FGTS. | 1 consulta |
-| `baixar_xml_nfe_sem_certificado` | Cópia para leitura do XML de uma NF-e (modelo 55) pela chave de acesso, sem a assinatura digital. | R$ 0,30 (Starter), R$ 0,195 (Pro) ou R$ 0,05 (Enterprise) por chave |
+| `baixar_xml_nfe_sem_certificado` | XML de uma NF-e (modelo 55) pela chave de acesso, sem certificado, com os mesmos dados da nota autorizada. Não serve para validar a assinatura. | R$ 0,30 (Starter), R$ 0,195 (Pro) ou R$ 0,05 (Enterprise) por chave |
 | `monitorar_chaves_nfe` | Coloca até 1.000 chaves de NF-e no Monitor: a FiscalAPI acompanha cada nota na SEFAZ por até 180 dias e avisa no webhook da conta quando ela é cancelada, denegada ou recebe um evento. | R$ 0,03 (Starter), R$ 0,02 (Pro) ou R$ 0,015 (Enterprise) por chave aceita, uma vez; chave já monitorada ou inválida não cobra |
 | `listar_chaves_monitoradas_nfe` | Chaves do monitor com situação, fim previsto, próxima verificação e avisos que falharam (paginada por cursor). | Não cobra |
 | `consultar_chave_monitorada_nfe` | Situação, eventos registrados e próxima verificação de uma chave do monitor. | Não cobra |
