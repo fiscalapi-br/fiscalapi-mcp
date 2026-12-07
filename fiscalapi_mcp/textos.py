@@ -157,9 +157,9 @@ COBERTURA = {
     "xml_nfe_sem_certificado": {
         "ferramentas": ["baixar_xml_nfe_sem_certificado"],
         "o_que_devolve": (
-            "Cópia para leitura do XML de uma NF-e (modelo 55) a partir da chave de acesso de 44 posições, "
-            "sem a assinatura digital. Traz os dados da nota, mas não serve para validar schema nem "
-            "assinatura. O XML assinado sai na consulta com certificado, no painel ou na API REST."
+            "XML de uma NF-e (modelo 55) a partir da chave de acesso de 44 posições, sem certificado, com os "
+            "mesmos dados da nota autorizada (chave, protocolo, emitente, itens e valores). Não serve para "
+            "validar a assinatura; para isso, use a consulta com certificado, no painel ou na API REST."
         ),
     },
     "monitor_nfe": {
