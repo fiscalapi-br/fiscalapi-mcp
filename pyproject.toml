@@ -8,7 +8,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx==0.28.1",
     "mcp==2.3.0",
-    "uvicorn==0.54.0",
+    "uvicorn==0.55.0",
     "validador-ie==0.2.1",
 ]
 
