@@ -19,6 +19,7 @@ PAGAS = {
     "consultar_crf_fgts",
     "baixar_xml_nfe_sem_certificado",
     "monitorar_chaves_nfe",
+    "triagem_ibs_cbs_produtor",
 }
 MONITOR_SEM_CUSTO = {
     "listar_chaves_monitoradas_nfe",
@@ -422,3 +423,99 @@ async def test_cnd_federal_cnpj_ignora_data_de_nascimento(cliente, api_falsa, he
     assert not resultado.is_error
     [requisicao] = api_falsa.requisicoes
     assert dict(requisicao.url.params) == {"cnpj": "11222333000181"}
+
+
+# CPF fictício com dígito verificador válido.
+CPF_PRODUTOR = "529.982.247-25"
+
+
+async def test_triagem_manda_o_cpf_so_no_corpo(cliente, api_falsa, headers_do_cliente):
+    headers_do_cliente({"X-API-Key": CHAVE})
+    api_falsa.corpo = {
+        "nivel": 3,
+        "nivel_codigo": "indicios_de_nao_contribuinte",
+        "aviso": "Triagem com evidência datada. Não substitui o cadastro oficial.",
+    }
+    declaracao = {
+        "modelo_versao": "2026.1",
+        "data": "2026-12-18",
+        "ano": 2026,
+        "optou": False,
+        "receita_2024_acima_do_limite": False,
+        "acumulado_ano": 3900000.0,
+        "integracao": False,
+        "tem_cnpj_pf": False,
+    }
+
+    resultado = await cliente.call_tool(
+        "triagem_ibs_cbs_produtor",
+        {
+            "cpf": CPF_PRODUTOR,
+            "finalidade": "compra_de_produtor",
+            "nome": " Produtor Exemplo ",
+            "declaracao": declaracao,
+            "confirmo_custo": True,
+        },
+    )
+
+    assert not resultado.is_error
+    assert dados(resultado)["nivel"] == 3
+    [requisicao] = api_falsa.requisicoes
+    assert requisicao.method == "POST"
+    assert requisicao.url.path == "/api/triagem-ibs-cbs-produtor"
+    assert requisicao.url.query == b""
+    assert json.loads(requisicao.content) == {
+        "cpf": "52998224725",
+        "finalidade": "compra_de_produtor",
+        "nome": "Produtor Exemplo",
+        "declaracao": declaracao,
+    }
+
+
+async def test_triagem_sem_confirmo_custo_explica_o_preco(cliente, api_falsa, headers_do_cliente):
+    headers_do_cliente({"X-API-Key": CHAVE})
+
+    resultado = await cliente.call_tool("triagem_ibs_cbs_produtor", {"cpf": CPF_PRODUTOR, "finalidade": "cadastro"})
+
+    assert resultado.is_error
+    assert "R$ 2,00" in texto(resultado)
+    assert api_falsa.requisicoes == []
+
+
+async def test_triagem_cpf_com_tamanho_errado_nao_chama_a_api(cliente, api_falsa, headers_do_cliente):
+    headers_do_cliente({"X-API-Key": CHAVE})
+
+    resultado = await cliente.call_tool(
+        "triagem_ibs_cbs_produtor", {"cpf": "529.982.247", "finalidade": "cadastro", "confirmo_custo": True}
+    )
+
+    assert resultado.is_error
+    assert api_falsa.requisicoes == []
+
+
+async def test_triagem_422_diz_o_campo_sem_ecoar_o_pedido(cliente, api_falsa, headers_do_cliente):
+    headers_do_cliente({"X-API-Key": CHAVE})
+    api_falsa.status = 422
+    api_falsa.corpo = {
+        "title": "PAYLOAD_INVALIDO",
+        "detail": "Parâmetros inválidos",
+        "status": 422,
+        "erros": [{"campo": "declaracao.ano", "mensagem": "Input should be greater than or equal to 2026"}],
+    }
+
+    resultado = await cliente.call_tool(
+        "triagem_ibs_cbs_produtor",
+        {"cpf": CPF_PRODUTOR, "finalidade": "cadastro", "declaracao": {"ano": 2025}, "confirmo_custo": True},
+    )
+
+    assert resultado.is_error
+    assert "declaracao.ano" in texto(resultado)
+    assert "52998224725" not in texto(resultado)
+
+
+async def test_cobertura_lista_a_triagem(cliente, api_falsa):
+    resultado = await cliente.call_tool("cobertura", {})
+
+    corpo = dados(resultado)
+    assert corpo["triagem_ibs_cbs_produtor"]["ferramentas"] == ["triagem_ibs_cbs_produtor"]
+    assert api_falsa.requisicoes == []

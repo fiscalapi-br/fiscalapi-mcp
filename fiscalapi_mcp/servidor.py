@@ -85,7 +85,8 @@ UF = Literal[
 
 INSTRUCOES = (
     "Servidor MCP da FiscalAPI: Inscrição Estadual (27 UFs), CNPJ, Simples Nacional, NFS-e, CND estadual, CNDT, "
-    "CND Federal, CRF/FGTS e XML de NF-e sem certificado (só a chave; mesmos dados da nota autorizada). "
+    "CND Federal, CRF/FGTS, XML de NF-e sem certificado (só a chave; mesmos dados da nota autorizada) e "
+    "triagem IBS/CBS do produtor rural por CPF. "
     "validar_inscricao_estadual e cobertura não precisam de chave nem cobram. As demais usam a chave da "
     "FiscalAPI do usuário (header X-API-Key ou Authorization: Bearer) e as de consulta cobram do saldo dele: "
     "antes de chamá-las, diga ao usuário o custo que está na descrição da ferramenta e só passe "
@@ -538,6 +539,60 @@ async def consultar_nfse(
     if not chave_nfse or len(chave_nfse) != 50 or not chave_nfse.isdigit():
         raise ToolError("A chave de acesso da NFS-e tem 50 dígitos. Confira e tente de novo.")
     return await _consulta_paga(ctx, "consultar_nfse", textos.CUSTO_NFSE, confirmo_custo, params={"chave": chave_nfse})
+
+
+# --- triagem IBS/CBS do produtor --------------------------------------------
+
+Finalidade = Literal["compra_de_produtor", "venda_de_insumo", "cadastro"]
+_CPF = re.compile(r"[0-9]{11}")
+
+
+@mcp.tool(
+    title="Triagem IBS/CBS do produtor rural",
+    description=(
+        "Triagem IBS/CBS de UM produtor rural pessoa física pelo CPF (LC 214/2025, arts. 164 e 165). Devolve "
+        "nivel de 1 a 4 (1 confirmado_pelo_produtor, 2 indicios_de_contribuinte, 3 indicios_de_nao_contribuinte, "
+        "4 sem_indicios_suficientes), motivos com base legal e data do dado, pendencias com as perguntas a "
+        "fazer ao produtor, reverificar_em e as inscrições estaduais e empresas compatíveis achadas. Com a "
+        "declaracao do produtor, o nível 1 traz condicao, condicao_desde e condicao_vigente. Sem declaração é "
+        "indício, não confirmação: sempre repita ao usuário o aviso da resposta. Empresas compatíveis não são "
+        "vínculo confirmado. Pode levar até 90 segundos. " + textos.CUSTO_TRIAGEM
+    ),
+)
+async def triagem_ibs_cbs_produtor(
+    ctx: Context,
+    cpf: Annotated[str, Field(description="CPF do produtor, com ou sem pontuação.", max_length=20)],
+    finalidade: Annotated[
+        Finalidade,
+        Field(description="Para que a triagem é feita. Fica no registro e não muda o resultado."),
+    ],
+    nome: Annotated[
+        str | None,
+        Field(description="Nome do produtor, opcional: só confirma o nome da inscrição estadual.", max_length=150),
+    ] = None,
+    declaracao: Annotated[
+        dict[str, Any] | None,
+        Field(
+            description=(
+                "Declaração assinada pelo produtor, só se o usuário tiver. Campos da API: modelo_versao, data "
+                "(AAAA-MM-DD), ano, optou, receita_2024_acima_do_limite, acumulado_ano (reais), integracao, "
+                "tem_cnpj_pf; opcionais data_pedido_opcao, inicio_atividade, cnpjs_declarados, mes_do_excesso, "
+                "acumulado_ano_anterior, mes_do_excesso_anterior. Campo desconhecido é recusado."
+            )
+        ),
+    ] = None,
+    confirmo_custo: CampoConfirmo = False,
+) -> dict[str, Any]:
+    digitos = _NAO_ALFANUMERICO.sub("", cpf)
+    if not _CPF.fullmatch(digitos):
+        raise ToolError("O CPF tem 11 dígitos. Confira e tente de novo.")
+    corpo: dict[str, Any] = {"cpf": digitos, "finalidade": finalidade}
+    if nome and nome.strip():
+        corpo["nome"] = nome.strip()
+    if declaracao is not None:
+        corpo["declaracao"] = declaracao
+    # O CPF vai no corpo JSON, nunca na URL.
+    return await _consulta_paga(ctx, "triagem_ibs_cbs_produtor", textos.CUSTO_TRIAGEM, confirmo_custo, corpo=corpo)
 
 
 @mcp.tool(
