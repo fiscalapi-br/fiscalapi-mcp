@@ -1,6 +1,6 @@
 ---
 name: fiscalapi
-description: Use para consultar dados fiscais brasileiros pela API REST da FiscalAPI (api.fiscalapi.com.br) — Inscrição Estadual nos 27 estados por CPF, CNPJ ou IE, cadastro de CNPJ, Simples Nacional, NFS-e pela chave, CND estadual, CNDT, CND Federal, CRF/FGTS, XML de NF-e pela chave de acesso, Monitor de NF-e por chave (aviso por webhook) e saldo da conta. Cada consulta cobra do saldo do usuário; confirme o custo antes.
+description: Use para consultar dados fiscais brasileiros pela API REST da FiscalAPI (api.fiscalapi.com.br) — Inscrição Estadual nos 27 estados por CPF, CNPJ ou IE, cadastro de CNPJ, Simples Nacional, NFS-e pela chave, CND estadual, CNDT, CND Federal, CRF/FGTS, XML de NF-e pela chave de acesso, Monitor de NF-e por chave (aviso por webhook), triagem IBS/CBS do produtor rural por CPF e saldo da conta. Cada consulta cobra do saldo do usuário; confirme o custo antes.
 ---
 
 # FiscalAPI pela API REST
@@ -32,6 +32,7 @@ Documentação completa: https://docs.fiscalapi.com.br
 | `GET /api/consultar-cnd-federal` | `cnpj`, ou `cpf` com `data_nascimento`; `emitir_nova=true` opcional | Certidão de tributos federais e Dívida Ativa da União | 1 consulta |
 | `GET /api/consultar-crf-fgts` | `cpf` ou `cnpj` | Certificado de Regularidade do FGTS | 1 consulta |
 | `POST /api/consultar-nfe-xml-sem-certificado` | corpo JSON só com `{"chave": "<44 posições>"}` (campo a mais dá 422) | XML de uma NF-e (modelo 55) com os mesmos dados da nota autorizada; não serve para validar a assinatura (`assinado=false`, `tipo_xml=leitura`) | R$ 0,30 (Starter), R$ 0,195 (Pro) ou R$ 0,05 (Enterprise) por chave; cobra também `nao_encontrado` |
+| `POST /api/triagem-ibs-cbs-produtor` | corpo `{"cpf": "...", "finalidade": "compra_de_produtor"}` (`venda_de_insumo` ou `cadastro`); `nome` e `declaracao` opcionais. O CPF nunca vai na URL | `nivel` de 1 a 4 com `nivel_codigo`, `motivos`, `pendencias`, `reverificar_em`, `aviso`, `inscricoes`, `empresas_compativeis` e, no nível 1, `condicao`; até 90 s; 2.000 por dia e 3 ao mesmo tempo por conta | 20 consultas, mais 1 por empresa conferida no Simples Nacional (até 3) |
 | `POST /api/monitor-nfe/chaves` | corpo `{"chaves": [{"chave": "<44 dígitos>", "status_conhecido": "autorizada"}], "prazo_dias": 180}` (até 1.000 chaves; `status_conhecido` e `prazo_dias` opcionais) | Por chave: `aceita`, `ja_monitorada` ou `invalida` (com `motivo`); `aceitas` e `valor_cobrado`. Sem saldo para todas: 402 e nenhuma entra | R$ 0,03 (Starter), R$ 0,02 (Pro) ou R$ 0,015 (Enterprise) por chave aceita, uma vez |
 | `GET /api/monitor-nfe/chaves` | `status`, `ativo`, `alterado_desde`, `cursor`, `limite` (≤ 1.000) opcionais | Chaves do monitor e `proximo_cursor` | Não cobra |
 | `GET /api/monitor-nfe/chaves/{chave}` | — | Situação, eventos, próxima verificação e avisos que o webhook não recebeu | Não cobra |

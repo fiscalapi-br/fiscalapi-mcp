@@ -37,6 +37,7 @@ CAMINHOS = {
     "consultar_simples_nacional": ("GET", "/api/consultar-simples-nacional"),
     "consultar_nfse": ("GET", "/api/consultar-nfse"),
     "baixar_xml_nfe_sem_certificado": ("POST", "/api/consultar-nfe-xml-sem-certificado"),
+    "triagem_ibs_cbs_produtor": ("POST", "/api/triagem-ibs-cbs-produtor"),
     "saldo": ("GET", "/api/saldo"),
     "monitorar_chaves_nfe": ("POST", "/api/monitor-nfe/chaves"),
     "listar_chaves_monitoradas_nfe": ("GET", "/api/monitor-nfe/chaves"),
@@ -124,6 +125,10 @@ def _detalhe(corpo: dict[str, Any]) -> str:
         detalhe = "; ".join(p for p in partes if p)
     if not isinstance(detalhe, str):
         return ""
+    # 422 da triagem: só os nomes dos campos recusados (a mensagem pode trazer valor do pedido).
+    campos = [str(e.get("campo")) for e in corpo.get("erros") or [] if isinstance(e, dict) and e.get("campo")]
+    if campos:
+        detalhe = f"{detalhe.strip().rstrip('.')} ({', '.join(campos)})"
     return _DOCUMENTO.sub("[documento]", detalhe.strip())[:_MAX_DETALHE]
 
 

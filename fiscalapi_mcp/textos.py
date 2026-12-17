@@ -49,6 +49,15 @@ CUSTO_NFSE = (
     f"entregue; chave inválida, nota não encontrada e erro não são cobrados. {_GRATIS}"
 )
 
+# Triagem IBS/CBS do produtor: 20 consultas comuns por triagem, mais 1 por empresa do produtor
+# conferida no Simples Nacional (até 3). O saldo precisa cobrir 23 antes de começar.
+_PRECO_TRIAGEM = "Starter R$ 2,00 (R$ 2,40 com créditos extras); Pro R$ 1,30 (R$ 1,70); Enterprise R$ 0,50 (R$ 0,70)"
+CUSTO_TRIAGEM = (
+    f"Custo por triagem, {_DO_SALDO}: {_PRECO_TRIAGEM} (20 consultas), mais 1 consulta por empresa do produtor "
+    "conferida no Simples Nacional, até 3. O saldo precisa cobrir 23 consultas antes de começar; cobra só o "
+    "usado. Erro não é cobrado. Exige plano ou créditos extras: as consultas grátis do mês não valem aqui."
+)
+
 _PRECO_MONITOR = "Starter R$ 0,03; Pro R$ 0,02; Enterprise R$ 0,015 (mesmo preço com créditos extras)"
 CUSTO_MONITOR = (
     f"Custo por chave aceita, {_DO_SALDO}: {_PRECO_MONITOR}, uma vez, cobrindo todo o acompanhamento. "
@@ -193,6 +202,20 @@ COBERTURA = {
             "Não há ferramenta de emissão neste servidor: o certificado A1 e a senha passariam pelo contexto "
             "do modelo. Emita pela API REST ou pelos SDKs (Python, Node.js, PHP) e pelo node do n8n.",
             "A consulta de NFS-e emitida por terceiros, pela chave de acesso, é a ferramenta consultar_nfse.",
+        ],
+    },
+    "triagem_ibs_cbs_produtor": {
+        "ferramentas": ["triagem_ibs_cbs_produtor"],
+        "busca_por": ["CPF"],
+        "o_que_devolve": (
+            "Indício de que o produtor rural pessoa física é ou não contribuinte do IBS e da CBS (LC 214/2025, "
+            "arts. 164 e 165): nível de 1 a 4, motivos com base legal e data do dado, perguntas a fazer ao "
+            "produtor e quando reverificar. Com a declaração do produtor, o nível 1 traz a condição e a data de "
+            "efeito. Triagem com evidência datada: não substitui o cadastro oficial."
+        ),
+        "observacoes": [
+            "Limites por conta: 2.000 triagens por dia e 3 ao mesmo tempo. Pode levar até 90 segundos.",
+            "Em lote (planilha de até 5.000 CPFs), só no painel.",
         ],
     },
     "sem_chave": {
